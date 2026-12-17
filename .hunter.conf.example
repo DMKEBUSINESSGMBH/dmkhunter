@@ -14,6 +14,8 @@ ignores = [
   '^([^/]+/)?var/charset/.*\.tbl$',
   # TYPO3 cache with generated PHP: var/cache/{code,data} (composer mode) and typo3temp/var/cache (legacy mode)
   '^([^/]+/)?((public|web|htdocs)/)?(typo3temp/)?var/cache/(code|data)/',
+  # TYPO3-generated merged CSS and JavaScript, including gzip variants
+  '(^|/)typo3temp/assets/compressed/merged-[0-9a-f]{32}-[0-9a-f]{32}\.(css|js)(\.gz)?$',
   # upload and temp dirs in the web root: images, documents, media and fonts
   '(?i)^([^/]+/)?(public|htdocs|web)/(uploads|fileadmin|typo3temp|tmp|media)/.*\.(jpe?g|png|gif|webp|avif|bmp|ico|tiff?|pdf|docx?|xlsx?|pptx?|odt|ods|csv|txt|zip|mp4|mp3|webm|woff2?|ttf|eot|otf)$',
 ]

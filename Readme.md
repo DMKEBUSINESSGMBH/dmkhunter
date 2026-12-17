@@ -193,6 +193,8 @@ ignores = [
   '^([^/]+/)?var/(.*/)?[^/.]+$',
   # TYPO3 code cache, it contains generated PHP that changes on every cache flush
   '^([^/]+/)?((public|web|htdocs)/)?(typo3temp/)?var/cache/(code|data)/',
+  # TYPO3-generated merged CSS and JavaScript, including gzip variants
+  '(^|/)typo3temp/assets/compressed/merged-[0-9a-f]{32}-[0-9a-f]{32}\.(css|js)(\.gz)?$',
 ]
 ```
 
