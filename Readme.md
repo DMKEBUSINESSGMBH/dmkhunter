@@ -75,7 +75,8 @@ dmkhunter analyze -v
 If the database already exists, `rescan` asks whether it should be deleted
 first. Answer `y` to start from scratch. Any other answer, or no terminal at
 all, keeps the database and only adds and updates hashes, so entries of files
-that were deleted in the meantime stay in it.
+that were deleted in the meantime stay in it. Run `dmkhunter rescan -y` to
+delete existing databases and rebuild them without prompting.
 
 ### Regular checks
 

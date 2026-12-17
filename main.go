@@ -61,9 +61,8 @@ func rescan(conf *config.Config, prog *progress) error {
 	return nil
 }
 
-// confirmDeleteDatabases asks for every existing database whether it should be deleted before the rescan.
-// Anything but y or yes keeps the database, so a rescan without a terminal never deletes it.
-func confirmDeleteDatabases(databases []string, in io.Reader, out io.Writer) error {
+// deleteDatabases prompts before deleting each existing database unless force is set.
+func deleteDatabases(databases []string, force bool, in io.Reader, out io.Writer) error {
 	answers := bufio.NewReader(in)
 
 	for _, name := range databases {
@@ -73,22 +72,25 @@ func confirmDeleteDatabases(databases []string, in io.Reader, out io.Writer) err
 			return err
 		}
 
-		fmt.Fprintf(out, "Database %s already exists, delete it before rescan? [y/N] ", name)
-		answer, err := answers.ReadString('\n')
-
-		if err != nil && err != io.EOF {
-			return err
-		}
-
-		switch strings.ToLower(strings.TrimSpace(answer)) {
-		case "y", "yes":
-			if err := os.Remove(name); err != nil {
+		if !force {
+			fmt.Fprintf(out, "Database %s already exists, delete it before rescan? [y/N] ", name)
+			answer, err := answers.ReadString('\n')
+			if err != nil && err != io.EOF {
 				return err
 			}
-			fmt.Fprintf(out, "deleted %s\n", name)
-		default:
-			fmt.Fprintf(out, "keeping %s\n", name)
+
+			switch strings.ToLower(strings.TrimSpace(answer)) {
+			case "y", "yes":
+			default:
+				fmt.Fprintf(out, "keeping %s\n", name)
+				continue
+			}
 		}
+
+		if err := os.Remove(name); err != nil {
+			return err
+		}
+		fmt.Fprintf(out, "deleted %s\n", name)
 	}
 
 	return nil
@@ -346,8 +348,12 @@ func main() {
 	case "scan":
 		//
 	case "rescan":
+		options := flag.NewFlagSet("rescan", flag.ExitOnError)
+		force := options.Bool("y", false, "delete existing databases without prompting")
+		options.Parse(args[1:])
+
 		// ask before the progress starts, it would overwrite the prompt
-		if err := confirmDeleteDatabases(conf.GetDatabases(), os.Stdin, os.Stdout); err != nil {
+		if err := deleteDatabases(conf.GetDatabases(), *force, os.Stdin, os.Stdout); err != nil {
 			fail(err)
 		}
 
@@ -394,6 +400,7 @@ available arguments:
 ------------------------------------------------------------------------------
 scan	-
 rescan	- rescan the configured directories and rewrite md5 hashes to database
+	  -y              delete existing databases without prompting
 analyze	- check all hashes for files in configured directories and report
 list	- show stored hashes as a table, options:
 	  -prefix <path>   only paths starting with <path>

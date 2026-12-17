@@ -86,7 +86,7 @@ func TestConfirmDeleteDatabases(t *testing.T) {
 	in := strings.NewReader("Yes\nn\n")
 	var out strings.Builder
 
-	if err := confirmDeleteDatabases([]string{deleted, missing, kept, noAnswer}, in, &out); err != nil {
+	if err := deleteDatabases([]string{deleted, missing, kept, noAnswer}, false, in, &out); err != nil {
 		t.Fatal(err)
 	}
 
@@ -100,6 +100,24 @@ func TestConfirmDeleteDatabases(t *testing.T) {
 	}
 	if strings.Contains(out.String(), missing) {
 		t.Errorf("no prompt expected for missing database, got:\n%s", out.String())
+	}
+}
+
+func TestForceDeleteDatabases(t *testing.T) {
+	database := filepath.Join(t.TempDir(), "hunter.db")
+	if err := os.WriteFile(database, nil, 0600); err != nil {
+		t.Fatal(err)
+	}
+
+	var out strings.Builder
+	if err := deleteDatabases([]string{database}, true, nil, &out); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := os.Stat(database); !os.IsNotExist(err) {
+		t.Errorf("expected database to be deleted, got %v", err)
+	}
+	if got := out.String(); got != "deleted "+database+"\n" {
+		t.Errorf("expected only deletion output, got %q", got)
 	}
 }
 
